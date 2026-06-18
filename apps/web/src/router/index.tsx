@@ -45,20 +45,20 @@ export const router = createBrowserRouter([
           { path: 'orders', element: <Suspense fallback={<PageLoader />}><OrdersPage /></Suspense> },
         ],
       },
+    ],
+  },
+  {
+    element: <AdminRoute />,
+    children: [
       {
-        element: <AdminRoute />,
+        path: 'admin',
+        element: <Suspense fallback={<PageLoader />}><AdminLayout /></Suspense>,
         children: [
-          {
-            path: 'admin',
-            element: <Suspense fallback={<PageLoader />}><AdminLayout /></Suspense>,
-            children: [
-              { index: true, element: <Suspense fallback={<PageLoader />}><AdminDashboardPage /></Suspense> },
-              { path: 'products', element: <Suspense fallback={<PageLoader />}><AdminProductsPage /></Suspense> },
-              { path: 'products/new', element: <Suspense fallback={<PageLoader />}><AdminProductFormPage /></Suspense> },
-              { path: 'products/:id/edit', element: <Suspense fallback={<PageLoader />}><AdminProductFormPage /></Suspense> },
-              { path: 'categories', element: <Suspense fallback={<PageLoader />}><AdminCategoriesPage /></Suspense> },
-            ],
-          },
+          { index: true, element: <Suspense fallback={<PageLoader />}><AdminDashboardPage /></Suspense> },
+          { path: 'products', element: <Suspense fallback={<PageLoader />}><AdminProductsPage /></Suspense> },
+          { path: 'products/new', element: <Suspense fallback={<PageLoader />}><AdminProductFormPage /></Suspense> },
+          { path: 'products/:id/edit', element: <Suspense fallback={<PageLoader />}><AdminProductFormPage /></Suspense> },
+          { path: 'categories', element: <Suspense fallback={<PageLoader />}><AdminCategoriesPage /></Suspense> },
         ],
       },
     ],

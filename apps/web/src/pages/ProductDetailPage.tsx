@@ -6,12 +6,12 @@ import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { formatCurrency } from '@/lib/utils'
 import { useProduct } from '@/features/products/hooks/useProducts'
-import { useCartStore } from '@/features/cart/store'
+import { useAddToCart } from '@/features/cart/hooks/useCart'
 
 export default function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>()
   const { data: product, isLoading } = useProduct(slug!)
-  const addItem = useCartStore((s) => s.addItem)
+  const addToCart = useAddToCart()
   const [quantity, setQuantity] = useState(1)
   const [selectedImage, setSelectedImage] = useState(0)
 
@@ -121,10 +121,11 @@ export default function ProductDetailPage() {
               </div>
               <Button
                 className="flex-1"
-                onClick={() => addItem(product, quantity)}
+                onClick={() => addToCart.mutate({ productId: product.id, quantity })}
+                disabled={addToCart.isPending}
               >
                 <ShoppingCart className="mr-2 h-4 w-4" />
-                Add to cart
+                {addToCart.isPending ? 'Adding...' : 'Add to cart'}
               </Button>
             </div>
           )}

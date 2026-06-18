@@ -1,7 +1,7 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { formatCurrency } from '@/lib/utils'
-import { useCartStore } from '@/features/cart/store'
+import { useCart, CART_QUERY_KEY } from '@/features/cart/hooks/useCart'
 import { apiClient } from '@/lib/api-client'
 
 const schema = z.object({
@@ -23,9 +23,12 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>
 
 export default function CheckoutPage() {
-  const { items, clearCart } = useCartStore()
+  const { data: cart } = useCart()
+  const qc = useQueryClient()
   const navigate = useNavigate()
-  const subtotal = items.reduce((sum, i) => sum + i.product.price * i.quantity, 0)
+
+  const items = cart?.items ?? []
+  const subtotal = cart?.subtotal ?? 0
   const shippingCost = subtotal >= 50 ? 0 : 9.99
 
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
@@ -35,9 +38,9 @@ export default function CheckoutPage() {
   const placeOrder = useMutation({
     mutationFn: (shippingAddress: FormData) =>
       apiClient.post('/orders', { shippingAddress }).then((r) => r.data.data),
-    onSuccess: (order) => {
-      clearCart()
-      navigate(`/orders`)
+    onSuccess: () => {
+      qc.setQueryData(CART_QUERY_KEY, (old: any) => old ? { ...old, items: [], subtotal: 0, itemCount: 0 } : old)
+      navigate('/orders')
     },
   })
 

@@ -3,14 +3,25 @@ import { ShoppingBag } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { CartItemRow } from '@/features/cart/components/CartItem'
-import { useCartStore } from '@/features/cart/store'
+import { useCart, useClearCart } from '@/features/cart/hooks/useCart'
 import { formatCurrency } from '@/lib/utils'
 
 export default function CartPage() {
-  const { items, clearCart } = useCartStore()
-  const subtotal = items.reduce((sum, i) => sum + i.product.price * i.quantity, 0)
+  const { data: cart, isLoading } = useCart()
+  const clearCart = useClearCart()
+
+  const items = cart?.items ?? []
+  const subtotal = cart?.subtotal ?? 0
   const shippingCost = subtotal >= 50 ? 0 : 9.99
   const total = subtotal + shippingCost
+
+  if (isLoading) {
+    return (
+      <div className="container mx-auto flex h-64 items-center justify-center px-4">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+      </div>
+    )
+  }
 
   if (items.length === 0) {
     return (
@@ -36,7 +47,13 @@ export default function CartPage() {
               <CartItemRow key={item.id} item={item} />
             ))}
           </div>
-          <Button variant="ghost" size="sm" className="mt-4 text-muted-foreground" onClick={clearCart}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="mt-4 text-muted-foreground"
+            onClick={() => clearCart.mutate()}
+            disabled={clearCart.isPending}
+          >
             Clear cart
           </Button>
         </div>

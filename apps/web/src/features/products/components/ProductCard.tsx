@@ -4,7 +4,7 @@ import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { formatCurrency } from '@/lib/utils'
-import { useCartStore } from '@/features/cart/store'
+import { useAddToCart } from '@/features/cart/hooks/useCart'
 import type { Product } from '@ecommerce/types'
 
 interface ProductCardProps {
@@ -12,7 +12,7 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product }: ProductCardProps) {
-  const addItem = useCartStore((s) => s.addItem)
+  const addToCart = useAddToCart()
   const discount = product.compareAtPrice
     ? Math.round((1 - product.price / product.compareAtPrice) * 100)
     : null
@@ -60,11 +60,11 @@ export function ProductCard({ product }: ProductCardProps) {
         <Button
           size="sm"
           className="w-full"
-          disabled={product.stock === 0}
-          onClick={() => addItem(product, 1)}
+          disabled={product.stock === 0 || addToCart.isPending}
+          onClick={() => addToCart.mutate({ productId: product.id, quantity: 1 })}
         >
           <ShoppingCart className="mr-2 h-4 w-4" />
-          Add to cart
+          {addToCart.isPending ? 'Adding...' : 'Add to cart'}
         </Button>
       </CardFooter>
     </Card>

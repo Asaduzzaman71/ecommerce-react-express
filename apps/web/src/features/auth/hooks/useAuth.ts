@@ -12,7 +12,7 @@ export function useLogin() {
     mutationFn: (body: LoginRequest) => api.login(body),
     onSuccess: (data) => {
       setAuth(data.user, data.tokens)
-      navigate('/')
+      navigate(data.user.role === 'ADMIN' ? '/admin' : '/')
     },
   })
 }

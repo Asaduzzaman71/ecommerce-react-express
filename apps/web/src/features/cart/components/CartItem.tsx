@@ -1,15 +1,16 @@
 import { Minus, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { formatCurrency } from '@/lib/utils'
-import { useCartStore } from '../store'
-import type { LocalCartItem } from '../store'
+import { useUpdateCartItem, useRemoveCartItem } from '../hooks/useCart'
+import type { ApiCartItem } from '../hooks/useCart'
 
 interface CartItemProps {
-  item: LocalCartItem
+  item: ApiCartItem
 }
 
 export function CartItemRow({ item }: CartItemProps) {
-  const { updateQuantity, removeItem } = useCartStore()
+  const update = useUpdateCartItem()
+  const remove = useRemoveCartItem()
 
   return (
     <div className="flex gap-4 py-4">
@@ -28,7 +29,8 @@ export function CartItemRow({ item }: CartItemProps) {
             variant="ghost"
             size="icon"
             className="h-8 w-8 text-muted-foreground hover:text-destructive"
-            onClick={() => removeItem(item.product.id)}
+            onClick={() => remove.mutate(item.id)}
+            disabled={remove.isPending}
           >
             <Trash2 className="h-4 w-4" />
           </Button>
@@ -39,7 +41,8 @@ export function CartItemRow({ item }: CartItemProps) {
               variant="outline"
               size="icon"
               className="h-7 w-7"
-              onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
+              onClick={() => update.mutate({ itemId: item.id, quantity: item.quantity - 1 })}
+              disabled={item.quantity <= 1 || update.isPending}
             >
               <Minus className="h-3 w-3" />
             </Button>
@@ -48,8 +51,8 @@ export function CartItemRow({ item }: CartItemProps) {
               variant="outline"
               size="icon"
               className="h-7 w-7"
-              disabled={item.quantity >= item.product.stock}
-              onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
+              disabled={item.quantity >= item.product.stock || update.isPending}
+              onClick={() => update.mutate({ itemId: item.id, quantity: item.quantity + 1 })}
             >
               <Plus className="h-3 w-3" />
             </Button>
