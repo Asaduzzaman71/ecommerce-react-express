@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "Shop",
+    "slug": "ecommerce-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.ecommerce.shop"
+    },
+    "android": {
+      "package": "com.ecommerce.shop",
+      "adaptiveIcon": {
+        "backgroundColor": "#0f172a"
+      }
+    },
+    "newArchEnabled": true
+  }
+}
